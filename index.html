@@ -2568,10 +2568,17 @@ function renderStore() {
 
   // Update filter chips
   const categories = ['All', ...new Set(state.products.map(p => p.category))];
-  filterBar.innerHTML = categories.map(cat => `
-    <button class="filter-chip ${cat.toLowerCase() === currentFilter ? 'active' : ''}"
-      onclick="filterProducts(${JSON.stringify(cat.toLowerCase() === 'all' ? 'all' : cat)}, this)">${escapeHtml(cat)}</button>
-  `).join('');
+  filterBar.innerHTML = categories.map(cat => {
+    const filterValue = cat.toLowerCase() === 'all' ? 'all' : cat.toLowerCase();
+    return `
+    <button class="filter-chip ${filterValue === currentFilter ? 'active' : ''}"
+      data-filter="${escapeHtml(filterValue)}">${escapeHtml(cat)}</button>
+  `;
+  }).join('');
+
+  filterBar.querySelectorAll('.filter-chip').forEach((btn) => {
+    btn.addEventListener('click', () => filterProducts(btn.dataset.filter, btn));
+  });
 
   const baseFiltered = currentFilter === 'all'
     ? state.products
